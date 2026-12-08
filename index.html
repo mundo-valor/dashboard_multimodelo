@@ -1,22 +1,248 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dashboard de valuación multimodelo</title>
-<meta name="claude:search" content="Dashboard que compara cuatro modelos de valuación inmobiliaria en tres ejercicios: Panamá, Barquisimeto y Miami. Permite filtrar por ejercicio y modelo y ver MAE, RMSE, R², estimaciones e importancia SHAP.">
-<style>
-:root{--bg:#f5f7fa;--c:#fff;--t:#172033;--m:#5b6678;--l:#dde2ea;--a:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f131b;--c:#181e29;--t:#e8ecf3;--m:#9aa5b7;--l:#2b3444;--a:#60a5fa}}
-:root[data-theme=dark]{--bg:#0f131b;--c:#181e29;--t:#e8ecf3;--m:#9aa5b7;--l:#2b3444;--a:#60a5fa}
-body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}main{max-width:960px;margin:auto;padding:16px}
-section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:14px;margin:12px 0;overflow-x:auto}
-button{background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:20px;padding:6px 12px;margin:3px;cursor:pointer}button[aria-pressed=true]{background:var(--a);color:var(--bg);border-color:var(--a)}
-table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
-.r{display:grid;grid-template-columns:120px 1fr 80px;gap:8px;align-items:center;margin:5px 0}.b{height:14px;background:var(--a);border-radius:3px}h2{font-size:17px;margin:0 0 8px}small,p{color:var(--m)}
-</style></head><body><main>
-<h1>Valuación inmobiliaria: 4 modelos, 3 ejercicios</h1>
-<div id="fe"></div><div id="fm"></div><div id="out"></div></main>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Escuela de Valuación Miguel Camacaro - Dashboard Multimodelo</title>
+  <meta name="description" content="Dashboard de valuación inmobiliaria multimodelo de la Escuela de Valuación Miguel Camacaro.">
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --c: #ffffff;
+      --t: #172033;
+      --m: #5b6678;
+      --l: #dde2ea;
+      --a: #1e40af;
+      --a-light: #3b82f6;
+      --brand-gold: #d97706;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) {
+        --bg: #0f131b;
+        --c: #181e29;
+        --t: #e8ecf3;
+        --m: #9aa5b7;
+        --l: #2b3444;
+        --a: #60a5fa;
+        --a-light: #3b82f6;
+        --brand-gold: #fbbf24;
+      }
+    }
+    :root[data-theme=dark] {
+      --bg: #0f131b;
+      --c: #181e29;
+      --t: #e8ecf3;
+      --m: #9aa5b7;
+      --l: #2b3444;
+      --a: #60a5fa;
+      --a-light: #3b82f6;
+      --brand-gold: #fbbf24;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--t);
+      font: 14px system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--c);
+      border-bottom: 1px solid var(--l);
+      padding: 16px;
+    }
+    .header-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-info h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--t);
+      letter-spacing: -0.02em;
+    }
+    .brand-info .institution {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--brand-gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+    }
+    .brand-info p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--m);
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+      padding: 16px;
+    }
+    .filter-container {
+      background: var(--c);
+      border: 1px solid var(--l);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .filter-group {
+      margin-bottom: 8px;
+    }
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+    .filter-label {
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-block;
+      min-width: 80px;
+      color: var(--m);
+    }
+    section {
+      background: var(--c);
+      border: 1px solid var(--l);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    button {
+      background: var(--c);
+      color: var(--t);
+      border: 1px solid var(--l);
+      border-radius: 20px;
+      padding: 6px 14px;
+      margin: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      border-color: var(--a);
+    }
+    button[aria-pressed=true] {
+      background: var(--a);
+      color: #ffffff;
+      border-color: var(--a);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 8px 0;
+    }
+    td, th {
+      padding: 8px;
+      border-bottom: 1px solid var(--l);
+      text-align: right;
+      white-space: nowrap;
+    }
+    td:first-child, th:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: 600;
+      color: var(--m);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .r {
+      display: grid;
+      grid-template-columns: 130px 1fr 80px;
+      gap: 10px;
+      align-items: center;
+      margin: 6px 0;
+    }
+    .b-container {
+      background: var(--l);
+      border-radius: 4px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .b {
+      height: 100%;
+      background: var(--a);
+      border-radius: 4px;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--t);
+    }
+    h3 {
+      font-size: 13px;
+      margin: 14px 0 6px;
+      color: var(--m);
+      border-left: 3px solid var(--brand-gold);
+      padding-left: 8px;
+    }
+    p {
+      margin: 4px 0 10px;
+      font-size: 13px;
+      color: var(--m);
+    }
+    small {
+      color: var(--m);
+      font-size: 12px;
+      display: block;
+      margin-top: 8px;
+    }
+    footer {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 16px;
+      text-align: center;
+      border-top: 1px solid var(--l);
+      color: var(--m);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <!-- Logotipo de la Escuela de Valuación Miguel Camacaro -->
+    <img class="brand-logo" src="logo.png" alt="Escuela de Valuación Miguel Camacaro" onerror="this.style.display='none';">
+    <div class="brand-info">
+      <div class="institution">Escuela de Valuación Miguel Camacaro</div>
+      <h1>Pipeline Multimodelo de Valuación Inmobiliaria</h1>
+      <p>Herramienta y ejercicios académicos • Panamá, Barquisimeto y Miami</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="filter-container">
+    <div class="filter-group" id="fe"></div>
+    <div class="filter-group" id="fm"></div>
+  </div>
+  <div id="out"></div>
+</main>
+
+<footer>
+  <p>© Escuela de Valuación Miguel Camacaro • Programa de Inteligencia Artificial Aplicada a la Valuación Inmobiliaria</p>
+</footer>
+
 <script>
 const M=["Random Forest","XGBoost","Regresión lineal","Regresión cuantílica"];
-// [MAE, RMSE, R², estimación, mínimo, máximo]
 const E={
 "Panamá":{o:"Precio total (PT)",n:"77 / 20, 6 variables",avg:0,d:[[11723.93,15550.02,.585,185423.12],[12327.38,15994.10,.561,181971.42],[14008.78,16445.98,.536,182076.36,163215.91,200936.80],[14210.79,16983.77,.505,180757.09,163936.22,198646.43]],
 s:{"Random Forest":{Ac:16585.83,Pi:3303.4,Ed:2349.26,DPV:1879.1,Ca:601.8,Pe:505.73},XGBoost:{Ac:15105.91,Pi:4063.88,Ed:3367.64,DPV:3242.26,Pe:2593.95,Ca:1513.94}}},
@@ -26,18 +252,20 @@ s:{"Random Forest":{Evento:1393.99,Edad:767.37,"Cal.":534.76,Fecha:305.01,"D. Sa
 s:{"Random Forest":{Latitud:48.47,Longitud:42.82,"Fecha venta":11.84,"Área":11.61,"Habitación":1.9},XGBoost:{Longitud:52.67,Latitud:43.72,"Fecha venta":12.8,"Área":10.09,"Habitación":2.48}}}};
 let se="Todos",sm="Todos";
 const f=(v,d=2)=>v==null?"—":v.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
-const bar=(l,v,max,d)=>`<div class="r"><span>${l}</span><div><div class="b" style="width:${100*v/max}%"></div></div><span>${f(v,d)}</span></div>`;
-function chips(id,l,cur,set){const el=document.getElementById(id);el.innerHTML=l+": ";["Todos",...(id=="fe"?Object.keys(E):M)].forEach(x=>{const b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",x==cur);b.onclick=()=>{set(x);draw()};el.append(b)})}
+const bar=(l,v,max,d)=>`<div class="r"><span>${l}</span><div class="b-container"><div class="b" style="width:${100*v/max}%"></div></div><span>${f(v,d)}</span></div>`;
+function chips(id,l,cur,set){const el=document.getElementById(id);el.innerHTML=`<span class="filter-label">${l}:</span> `;["Todos",...(id=="fe"?Object.keys(E):M)].forEach(x=>{const b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",x==cur);b.onclick=()=>{set(x);draw()};el.append(b)})}
 function draw(){chips("fe","Ejercicio",se,x=>se=x);chips("fm","Modelo",sm,x=>sm=x);
 const ids=M.map((m,i)=>i).filter(i=>sm=="Todos"||M[i]==sm);
 let h="";
-if(se=="Todos")h+=`<section><h2>R² por ejercicio y modelo</h2><table><tr><th>Modelo</th>${Object.keys(E).map(k=>`<th>${k}</th>`).join("")}</tr>${ids.map(i=>`<tr><td>${M[i]}</td>${Object.values(E).map(e=>`<td>${f(e.d[i][2],3)}</td>`).join("")}</tr>`).join("")}</table><small>Cada ejercicio usa datos, objetivo y unidades distintos: no compares MAE ni RMSE entre ellos.</small></section>`;
+if(se=="Todos")h+=`<section><h2>R² por ejercicio y modelo</h2><table><tr><th>Modelo</th>${Object.keys(E).map(k=>`<th>${k}</th>`).join("")}</tr>${ids.map(i=>`<tr><td>${M[i]}</td>${Object.values(E).map(e=>`<td>${f(e.d[i][2],3)}</td>`).join("")}</tr>`).join("")}</table><small>Nota académica: Cada ejercicio utiliza variables, objetivos y escalas específicas.</small></section>`;
 for(const[k,e]of Object.entries(E)){if(se!="Todos"&&se!=k)continue;
-h+=`<section><h2>${k}</h2><p>Objetivo: ${e.o}. Filas entrenamiento / prueba: ${e.n}.</p><table><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Estimación</th><th>Intervalo</th></tr>${ids.map(i=>{const d=e.d[i];return`<tr><td>${M[i]}</td><td>${f(d[0])}</td><td>${f(d[1])}</td><td>${f(d[2],3)}</td><td>${f(d[3])}</td><td>${d[4]?f(d[4])+" – "+f(d[5]):"—"}</td></tr>`}).join("")}</table>`;
-for(const[j,t,dec]of[[2,"R² (más es mejor)",3],[0,"MAE (menos es mejor)",2]]){const max=j==2?1:Math.max(...e.d.map(d=>d[j]));h+=`<h3>${t}</h3>`+ids.map(i=>bar(M[i],e.d[i][j],max,dec)).join("")}
+h+=`<section><h2>${k}</h2><p>Objetivo: <strong>${e.o}</strong> | Filas entrenamiento / prueba: ${e.n}.</p><table><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Estimación</th><th>Intervalo</th></tr>${ids.map(i=>{const d=e.d[i];return`<tr><td><strong>${M[i]}</strong></td><td>${f(d[0])}</td><td>${f(d[1])}</td><td>${f(d[2],3)}</td><td>${f(d[3])}</td><td>${d[4]?f(d[4])+" – "+f(d[5]):"—"}</td></tr>`}).join("")}</table>`;
+for(const[j,t,dec]of[[2,"R² (más cercano a 1 es mejor)",3],[0,"MAE (error absoluto medio, menor es mejor)",2]]){const max=j==2?1:Math.max(...e.d.map(d=>d[j]));h+=`<h3>${t}</h3>`+ids.map(i=>bar(M[i],e.d[i][j],max,dec)).join("")}
 for(const i of ids){const s=e.s[M[i]];if(s)h+=`<h3>Importancia SHAP: ${M[i]}${k=="Barquisimeto"?" (6 principales)":""}</h3>`+Object.entries(s).map(([a,v])=>bar(a,v,Math.max(...Object.values(s)))).join("")}
-if(ids.every(i=>!e.s[M[i]]))h+="<p>SHAP no está disponible para este modelo en la app.</p>";
+if(ids.every(i=>!e.s[M[i]]))h+="<p>SHAP no disponible para los modelos lineales seleccionados.</p>";
 h+="</section>"}
 document.getElementById("out").innerHTML=h}
 draw();
-</script></body></html>
+</script>
+</body>
+</html>
